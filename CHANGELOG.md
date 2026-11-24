@@ -9,6 +9,8 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+- A `429` sending cap (`quota_exceeded`, which is also the account review's daily cap with `details[].code` `risk_throttled`, or `overage_cap_exceeded`) is returned at once instead of retried: it clears in hours, so a retry only repeated the answer after a wait. A request-rate `429` still retries.
+
 ## 0.6.0
 
 - Requires `unitpost/unitpost` `^0.6.0` (was `^0.5.0`): a Laravel app reaches every operation the PHP SDK gained in 0.6.0 only through this release.

@@ -9,6 +9,7 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+- Errors from the facade carry `docUrl` (the API's `error.doc_url`, a link to the guide that fixes the error) once you're on the PHP SDK release that adds it.
 - A `429` sending cap (`quota_exceeded`, which is also the account review's daily cap with `details[].code` `risk_throttled`, or `overage_cap_exceeded`) is returned at once instead of retried: it clears in hours, so a retry only repeated the answer after a wait. A request-rate `429` still retries.
 
 ## 0.6.0

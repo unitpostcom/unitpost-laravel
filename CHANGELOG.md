@@ -9,6 +9,23 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+## 0.7.0
+
+- Requires `unitpost/unitpost` `^0.7.0` (was `^0.6.0`): a Laravel app reaches the automations and events resources the PHP SDK gained in 0.7.0 only through this release.
+- `Unitpost::automations()` and `Unitpost::events()` (from the PHP SDK's new
+  `automations` and `events` resources). `automations()` creates,
+  reads, updates, deletes, validates, simulates, publishes, pauses, resumes,
+  unpublishes, archives and unarchives automations (`atm_` ids), and lists, reads, enrolls,
+  previews, cancels, skips a wait of and retries their runs (`run_` ids),
+  counts them (`stats`), lists one contact's (`listRunsForContact`) and stops
+  them (`cancelRunsForContact`, in every automation or the ones listed);
+  `create`, `publish` and `enroll` mint an idempotency key when you pass
+  none. `events()->emit($body, $idempotencyKey)` records a custom event for
+  a contact and `events()->listDefinitions()` lists the event names and
+  payload keys this workspace has sent.
+- `delete` removes an automation for good. To keep one restorable, call
+  `archive` instead (`POST /automations/{id}/archive`) and `unarchive` to
+  bring it back.
 - Errors from the facade carry `docUrl` (the API's `error.doc_url`, a link to the guide that fixes the error) once you're on the PHP SDK release that adds it.
 - A `429` sending cap (`quota_exceeded`, which is also the account review's daily cap with `details[].code` `risk_throttled`, or `overage_cap_exceeded`) is returned at once instead of retried: it clears in hours, so a retry only repeated the answer after a wait. A request-rate `429` still retries.
 

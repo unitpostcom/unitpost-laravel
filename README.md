@@ -44,6 +44,8 @@ $acme = new \Unitpost\Client(['apiKey' => $key->data['key']]); // work inside th
 
 `Unitpost::…` (the workspace facade) has none of these.
 
+`Unitpost::automations()` is the PHP SDK's automations resource: build, check, publish and run automations (`create`, `validate`, `simulate`, `publish`, `enroll`, `listRuns`, `listRunsForContact`, `stats`, …). Writes that can send need `automations:publish`. `Unitpost::events()->emit($body)` records a custom event for a contact (needs `events:emit`, which a Sending key created before automations launched doesn't have) and starts the automations that listen for it.
+
 ## Retries
 
 The client is the PHP SDK's, with its defaults: `429`, `5xx` and transport errors (timeouts, network failures) are retried up to 2 times (3 attempts in all). When the error response carries a `Retry-After` header (a `429` always does), the client waits that long, read as seconds or an HTTP date and capped at 20 seconds. Otherwise it waits with exponential backoff and full jitter: a random time up to 500 ms × 2^attempt, also capped at 20 seconds. Client errors (`401`/`403`/`404`/`409`/`422`) are never retried. Only `GET`s and writes that carry an idempotency key (`email()->send`, `email()->batch` and `sms()->send` always do) are retried; any other write without a key is sent once. A `429` that is a sending cap (`quota_exceeded`, which is also the account review's daily cap with `details[].code` `risk_throttled`, or `overage_cap_exceeded`) is returned at once, not retried: it clears in hours, not seconds.
@@ -59,6 +61,51 @@ $this->app->singleton(Client::class, fn () => new Client([
     'maxRetries' => 0, // no retries at all
 ]));
 ```
+
+## Start an automation from your app
+
+An automation is a journey (a trigger, then waits, branches and sends) that you build once. Your backend then starts it for each contact by emitting the event it listens for, and its runs show what happened to each one. Drafts, validation and dry runs never send; publishing makes it live. Emitting needs a key with `events:emit` (a Sending key created before automations launched doesn't have it: create a new one), and publishing needs `automations:publish`.
+
+```php
+use Unitpost\Laravel\Facades\Unitpost;
+
+// 1. Build it once: a draft from a blueprint, checked, then published.
+$draft = Unitpost::automations()->create([
+    'name' => 'Abandoned cart',
+    'blueprint' => 'abandoned-cart', // automations()->blueprints() lists each one and its params
+    'blueprint_params' => [
+        'from' => 'Acme <hello@mail.acme.com>', // an address on a verified domain
+        'template_reminder' => 'tmpl_...', // the reminder's template
+    ],
+])->data;
+
+$check = Unitpost::automations()->validate($draft['id'])->data;
+if (!$check['ok']) {
+    print_r($check['errors']); // each with code, node_id and path
+}
+
+Unitpost::automations()->publish($draft['id']); // live: from now on it can send
+
+// 2. Your backend emits the event. Every live automation listening for it starts a run.
+Unitpost::events()->emit([
+    'name' => 'cart.updated',
+    'email' => 'jane@example.com',
+    'data' => ['cart_url' => 'https://shop.acme.com/cart/42'],
+]);
+
+// 3. See the runs, and why one failed.
+foreach (Unitpost::automations()->listRuns($draft['id'], ['status' => 'failed'])->data['data'] as $r) {
+    $run = Unitpost::automations()->getRun($r['id'])->data;
+    foreach ($run['steps'] as $step) {
+        if ($step['error']) {
+            echo "{$run['id']} {$step['node_id']}: {$step['error']}\n";
+        }
+    }
+    // Once the cause is fixed: Unitpost::automations()->retryRun($run['id']);
+}
+```
+
+The CLI does the same: `unitpost automations create --body @automation.json`, `unitpost automations validate <id>`, `unitpost automations publish <id>`, `unitpost events emit --name cart.updated --email jane@example.com`, `unitpost automations list-runs <id> --status failed` and `unitpost automations get-run <run_id>`.
 
 ## Receive a text and answer it
 

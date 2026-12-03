@@ -9,6 +9,14 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+## 0.8.0
+
+- Requires `unitpost/unitpost` `^0.8.0` (was `^0.7.0`): the PHP SDK's contacts list takes `email` there (the contact with exactly that address, or an empty list).
+- `GET /contacts` now refuses a filter value it can't apply (a `422` naming the parameter, a `404` for a segment that isn't in the workspace) instead of dropping it, so a bad filter raises an error rather than listing every contact: see the API changelog for 2026-12-03.
+- `GET /email`, `GET /email/stats`, `GET /sms`, `GET /suppressions` and the webhook delivery logs refuse a filter value they can't apply the same way (a `422` naming the parameter; a `404` for a campaign, batch, contact, domain or organization workspace that isn't there) instead of dropping it, and `GET /email/stats` refuses a period that doesn't add up: see the API changelog for 2026-12-03.
+- A `q` that is a whole email address or a whole E.164 number now matches that one exactly on `GET /contacts`, `POST /contacts/export`, `GET /email`, `GET /email/threads`, `GET /suppressions`, `GET /sms` and an SMS campaign's recipients, and the response's `Unitpost-Warning` header says so. To match part of an address or number, as before, search a fragment: the domain (`@acme.com`) or the part before the `@`, or fewer digits without the `+`.
+- Every list answers an id filter that isn't in the workspace with a `404` (`GET /sms`, the email and SMS campaign lists, `GET /email/senders`, `GET /email/received`, `GET /logs` and an automation's runs), and a malformed or blank id filter with a `422` on every list (`GET /activity` included), so it raises an error instead of returning an empty list or every row: see the API changelog for 2026-12-03.
+
 ## 0.7.0
 
 - Requires `unitpost/unitpost` `^0.7.0` (was `^0.6.0`): a Laravel app reaches the automations and events resources the PHP SDK gained in 0.7.0 only through this release.

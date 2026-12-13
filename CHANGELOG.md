@@ -9,6 +9,10 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+## 0.9.0
+
+- Requires `unitpost/unitpost` `^0.9.0` (was `^0.8.0`): the PHP SDK there adds `contacts->bulkDelete()`, `suppressions->bulkDelete()` and the CSV file import calls (`createImportUpload`, `startImport`, `refreshImportUpload`).
+
 ## 0.8.0
 
 - Requires `unitpost/unitpost` `^0.8.0` (was `^0.7.0`): the PHP SDK's contacts list takes `email` there (the contact with exactly that address, or an empty list).

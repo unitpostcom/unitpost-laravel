@@ -21,6 +21,8 @@ The service provider binds `Unitpost\Client` from `UNITPOST_API_KEY` / `config/u
 
 `Unitpost::sms()` is the SMS channel (send, get, list, brands, numbers, contact SMS consent). Available on paid plans: on the free plan `send` returns a `403` with code `limit_reached`, while the reads keep working.
 
+`Unitpost::contactTags()` manages contact tags (`list`, `listAll`, `create`, `get`, `update`, `delete`); `Unitpost::contacts()` reads and changes one contact's tags (`listTags`, `updateTags`), adds and removes tags on up to 1,000 contacts or a whole segment (`setTags`, a background job), and lists a contact's orders from connected stores (`listOrders`). `Unitpost::products()` and `Unitpost::collections()` search the stores' catalog (`search`). `Unitpost::segments()` lists ready-made segments (`listStarters`); `Unitpost::events()` records up to 500 events in one call (`emitBatch`); `Unitpost::sms()` says whether the workspace can text a country now (`readiness`). Connected stores and revenue attribution: `Unitpost::integrations()` (`connections`, `deliveries`, `imports`) and `Unitpost::attribution()` (`settings`, `report`).
+
 ## Organization keys
 
 A platform that gives each of its customers a Unitpost workspace uses an organization key (`ok_live_…`, made by an Owner or Admin in the dashboard under Organization → API). Set `UNITPOST_ORG_KEY` and `UNITPOST_ORGANIZATION_ID` (`org_…`); the provider binds `Unitpost\OrganizationClient` from `org_key` and `organization_id` in `config/unitpost.php`, built only when first used, so an app without them boots as usual. The key is never read from `UNITPOST_API_KEY`.

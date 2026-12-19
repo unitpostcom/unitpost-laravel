@@ -9,6 +9,10 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+## 0.10.0
+
+- Requires `unitpost/unitpost` `^0.10.0` (was `^0.9.0`): the PHP SDK there adds connected stores and revenue attribution (`integrations`, `attribution`), contact tags (`contactTags`, `contacts->listTags()`, `updateTags()`, `setTags()`), `contacts->listOrders()`, `products->search()` and `collections->search()`, `segments->listStarters()`, `events->emitBatch()` and `sms->readiness()`.
+
 ## 0.9.0
 
 - Requires `unitpost/unitpost` `^0.9.0` (was `^0.8.0`): the PHP SDK there adds `contacts->bulkDelete()`, `suppressions->bulkDelete()` and the CSV file import calls (`createImportUpload`, `startImport`, `refreshImportUpload`).

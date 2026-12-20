@@ -9,6 +9,11 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+## 0.11.0
+
+- `Unitpost::apiKeys()` loses `create()` and `delete()` once you're on the PHP SDK release that removes them: creating and revoking keys needs a signed-in dashboard session, so with an API key they were always refused.
+- Errors from the facade carry `retryAfterSeconds` (the server's `Retry-After` in whole seconds on a 429/503, so you can schedule the next try after the SDK's retries run out) once you're on the PHP SDK release that adds it.
+
 ## 0.10.0
 
 - Requires `unitpost/unitpost` `^0.10.0` (was `^0.9.0`): the PHP SDK there adds connected stores and revenue attribution (`integrations`, `attribution`), contact tags (`contactTags`, `contacts->listTags()`, `updateTags()`, `setTags()`), `contacts->listOrders()`, `products->search()` and `collections->search()`, `segments->listStarters()`, `events->emitBatch()` and `sms->readiness()`.

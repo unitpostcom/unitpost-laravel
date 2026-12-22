@@ -9,6 +9,11 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+## 0.12.0
+
+- Added: `sms->campaigns->stats($id)` and `sms->campaigns->listStats($ids)` (from the PHP SDK): an SMS campaign's results, or those of up to 100 campaigns at once: texts sent, delivered and failed, recipients skipped, texts held by quiet hours, tracked-link taps, segments billed, the delivery and click rates, and revenue.
+- Added: `Unitpost::attribution()->list()`, `->listAll()` and `->get($id)` (from the PHP SDK): the orders behind every revenue figure, each with the message credited with it.
+
 ## 0.11.0
 
 - `Unitpost::apiKeys()` loses `create()` and `delete()` once you're on the PHP SDK release that removes them: creating and revoking keys needs a signed-in dashboard session, so with an API key they were always refused.

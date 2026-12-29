@@ -9,6 +9,18 @@ change that bumps the version (docs/sdk/RELEASING.md).
 
 ## Unreleased
 
+## 0.13.0
+
+- Docs: a workspace has one brand. `brandKits->create($body)` names it while it is empty and is a `403 limit_reached` once it is set up; `brandKits->import($body)` without a `brand_kit_id` is a `409` then.
+- Added: the attribution settings read takes `expand: "choices"` for the reporting currencies and the custom events a conversion can count.
+- Docs: the revenue report takes `grain` (`day`, `week`, `month`) with `tz` for a `series` of the period, and `top_limit` (1–100) for longer top lists.
+- Added: `Unitpost::contactFields()->get($id, ['expand' => 'used_in'])` (from the PHP SDK) also returns `used_in`: every template, unsent campaign and automation that reads the field. It needs `templates:read`, `campaigns:read` and `automations:read` besides `contacts:read`.
+- Added: `Unitpost::email()->deliverability->get(['domain_id' => ...])` (from the PHP SDK): how one sending domain's mail is arriving, with its score, what to do first, each mail provider and how many emails it can safely send today (advice, nothing is refused above it). `Unitpost::email()->deliverability->warmup->update($body)` turns the domain's warmup on or off, and `Unitpost::email()->deliverability->todos->update($body)` hides one of its to-dos for a while or brings it back. In beta: fields may be added, none is removed without notice.
+- Added: `Unitpost::email()->deliverability->leaveOut->get()` reads whom your marketing leaves out because of the address (typos, temporary inboxes, a mail provider for a while), and `Unitpost::email()->deliverability->leaveOut->update($body)` changes it; `dry_run` only counts. `Unitpost::email()->deliverability->providers->get('gmail')` reads one mail provider in detail, and `Unitpost::contacts()->keepAddress($id, ['keep' => true])` sends marketing to one contact in spite of what its checks found. In beta: fields may be added, none is removed without notice.
+- Added: `Unitpost::email()->campaigns->send($id, ['pace' => ...])` (from the PHP SDK) sends one campaign over several days: `['mode' => 'safe']`, `['mode' => 'fixed', 'per_day' => 500]`, or days of your own with `['mode' => 'custom', 'parts' => [...]]`. `validate($id, ['pace' => ...])` shows the days first, `listParts($id)` lists the parts with their `stats`, and `changePace($id, $pace)` changes the ones that still wait (`['mode' => 'all']` sends to everybody who still waits, now).
+- Added: `Unitpost::email()->campaigns->changeTemplate($id, $body)` (from the PHP SDK) gives everybody who still waits for such a campaign, or for a paused one, another template, subject or preview text; `listTemplates($id)` lists the templates it went out with, and which part used which. `getFollowUp($id)` says how many people joined the segment since, and `createFollowUp($id)` makes a sent or canceled campaign's follow-up: a draft that skips everyone it reached.
+- Added: `Unitpost::contacts()->checkEmail(['email' => ..., 'deep_check' => true])` checks whether an email address is real; `Unitpost::contacts()->cancelEmailCheck($id)` stops a contact's check. `Unitpost::contacts()->checks` checks many contacts: `create()`, `start()`, `get()`, `list()`, `listAll()`, `cancel()`, all from the PHP SDK. Create counts and prices it for free, start runs it and costs money. `create()` and `update()` take `deep_check`.
+
 ## 0.12.0
 
 - Added: `sms->campaigns->stats($id)` and `sms->campaigns->listStats($ids)` (from the PHP SDK): an SMS campaign's results, or those of up to 100 campaigns at once: texts sent, delivered and failed, recipients skipped, texts held by quiet hours, tracked-link taps, segments billed, the delivery and click rates, and revenue.

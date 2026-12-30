@@ -119,28 +119,33 @@ The CLI does the same: `unitpost automations create --body @automation.json`, `u
 
 US toll-free, 10DLC and Canadian numbers take replies (`two_way` is true on `Unitpost::sms()->numbers()`). Subscribe a webhook to `sms.received`, skip STOP and texts Unitpost already answered, read the conversation with `participant`, and answer without `from` so the reply leaves from the number they texted.
 
+New endpoints get their events in batches, `{ batch_id, events }` with up to 100 events a request, unless you create them with `batched: false`. `webhookEvents` gives a verified request's events as a list for either format.
+
 ```php
 use Illuminate\Http\Request;
 use Unitpost\Laravel\Facades\Unitpost;
+use function Unitpost\webhookEvents;
 
 // routes/web.php (exclude it from CSRF), subscribed to sms.received.
 Route::post('/webhooks/unitpost', function (Request $request) {
-    $event = Unitpost::webhooks()->verify(
+    $payload = Unitpost::webhooks()->verify(
         $request->getContent(), // the RAW body
         config('services.unitpost.webhook_secret'), // whsec_…; set from env('UNITPOST_WEBHOOK_SECRET') in config/services.php
         $request->headers->all(),
     );
-    $reply = $event['data'];
-    if ($event['type'] !== 'sms.received' || $reply['keyword'] === 'OPT_OUT' || $reply['auto_replied']) {
-        return response()->noContent(); // not a reply, STOP, or already answered
+    foreach (webhookEvents($payload) as $event) {
+        $reply = $event['data'];
+        if ($event['type'] !== 'sms.received' || $reply['keyword'] === 'OPT_OUT' || $reply['auto_replied']) {
+            continue; // not a reply, STOP, or already answered
+        }
+
+        // The whole conversation with this person, both directions, newest first.
+        $history = Unitpost::sms()->list(['participant' => $reply['from'], 'limit' => 20]);
+        $answer = yourAgent($history->data, $reply['body'] ?? '');
+
+        // No 'from': the answer goes out from the number they texted.
+        Unitpost::sms()->send(['to' => $reply['from'], 'body' => $answer]);
     }
-
-    // The whole conversation with this person, both directions, newest first.
-    $history = Unitpost::sms()->list(['participant' => $reply['from'], 'limit' => 20]);
-    $answer = yourAgent($history->data, $reply['body'] ?? '');
-
-    // No 'from': the answer goes out from the number they texted.
-    Unitpost::sms()->send(['to' => $reply['from'], 'body' => $answer]);
     return response()->noContent();
 });
 ```
